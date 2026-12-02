@@ -9,39 +9,17 @@
   function msgSeguro(tipo) { return 'Olá! Vim do site e quero saber mais sobre seguro de ' + tipo + '.'; }
   function msgSobre(assunto) { return 'Olá! Vim do site e quero saber mais sobre ' + assunto + '.'; }
 
-  // Mensagem de WhatsApp de cada produto: s = "seguro de ___", a = outro assunto, saude = plano de saúde
-  var MSG = {
-    'Seguro Auto': { s: 'auto' }, 'Seguro Auto Jovem': { s: 'auto jovem' }, 'Seguro Auto Mulher': { s: 'auto mulher' },
-    'Seguro Auto Sênior': { s: 'auto sênior' }, 'Seguro Auto Premium': { s: 'auto premium' },
-    'Seguro Auto Empresarial': { s: 'auto empresarial (frota)' }, 'Seguro Táxi': { s: 'táxi' }, 'Seguro para Caminhão': { s: 'caminhão' },
-    'Carro Fácil (seminovos)': { a: 'o Carro Fácil (seminovos)' }, 'Centro Automotivo Porto': { a: 'o Centro Automotivo Porto' },
-    'Financiamento e Auto Crédito': { a: 'financiamento e Auto Crédito' }, 'Consórcio de Veículo': { a: 'consórcio de veículo' },
-    'Seguro Residencial': { s: 'residência' }, 'Residencial Premium': { s: 'residência premium' }, 'Seguro Condomínio': { s: 'condomínio' },
-    'Seguro Imobiliária': { s: 'imobiliária' }, 'Seguro Fiança Locatícia': { s: 'fiança locatícia (seguro aluguel)' },
-    'Capitalização para Aluguel': { a: 'título de capitalização para aluguel' }, 'Consórcio de Imóvel': { a: 'consórcio de imóvel' },
-    'Seguro de Vida': { s: 'vida' }, 'Vida em Grupo e Empresarial': { s: 'vida em grupo e empresarial' },
-    'Acidentes Pessoais': { s: 'acidentes pessoais' }, 'Acidentes Pessoais Escolar': { s: 'acidentes pessoais escolar' },
-    'Seguro Saúde': { saude: true }, 'Seguro Odontológico': { a: 'plano odontológico' }, 'Saúde Ocupacional': { a: 'saúde ocupacional' },
-    'Petlove Saúde': { a: 'o plano de saúde para pets (Petlove Saúde)' }, 'Previdência': { a: 'previdência' },
-    'Previdência para Crianças': { a: 'previdência para crianças' },
-    'Seguro Viagem': { s: 'viagem' },
-    'Seguro Celular': { s: 'celular' }, 'Seguro Notebook': { s: 'notebook' }, 'Seguro Tablet': { s: 'tablet' },
-    'Câmera Fotográfica': { s: 'câmera fotográfica' }, 'Filmadora': { s: 'filmadora' },
-    'Seguros Empresariais': { s: 'empresa' }, 'Seguro por ramo': { s: 'empresa para o meu ramo de atividade' }, 'Seguro Eventos': { s: 'eventos' },
-    'Seguro Garantia': { s: 'garantia' }, 'Máquinas e Equipamentos': { s: 'máquinas e equipamentos' }, 'Seguro Transportes': { s: 'transportes' },
-    'Crédito Consignado': { a: 'crédito consignado' }, 'Capital de Giro (PJ)': { a: 'capital de giro para empresas' },
-    'Seguro Grãos': { s: 'grãos' }, 'Seguro Pomar': { s: 'pomar' }, 'Seguro Horta': { s: 'horta' },
-    'Cartão Porto Seguro': { a: 'o Cartão Porto Seguro' }, 'Porto Faz': { a: 'o Porto Faz' }, 'Consórcio': { a: 'consórcio' }
-  };
-  function isSaude(nome) { return !!(MSG[nome] && MSG[nome].saude); }
-  function msgFor(nome) {
-    var m = MSG[nome];
-    if (!m) return MSG_GERAL;
-    if (m.saude) return MSG_SAUDE;
-    return m.s ? msgSeguro(m.s) : msgSobre(m.a);
+  // Mensagem de WhatsApp de cada produto (e da variação escolhida, se houver)
+  function isSaude(p, v) { return p && p.id === 'saude' && v !== 'Odontológico'; }
+  function msgFor(p, v) {
+    if (!p) return MSG_GERAL;
+    if (isSaude(p, v)) return MSG_SAUDE;
+    if (p.id === 'saude') return msgSobre('plano odontológico');
+    var extra = v ? ' (' + v + ')' : '';
+    return p.s ? msgSeguro(p.s + extra) : msgSobre(p.a + extra);
   }
-  function waProduto(nome, extra) {
-    return 'https://wa.me/' + (isSaude(nome) ? WA_SAUDE : WA) + '?text=' + encodeURIComponent(msgFor(nome) + (extra || ''));
+  function waProduto(p, v, extra) {
+    return 'https://wa.me/' + (isSaude(p, v) ? WA_SAUDE : WA) + '?text=' + encodeURIComponent(msgFor(p, v) + (extra || ''));
   }
   var ICON = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,76 +33,79 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
   /* ---------- dados ---------- */
-  var CATS = [
-    { id: 'auto', name: 'Auto', long: 'Auto e veículos', quiz: 'o seu carro' },
-    { id: 'casa', name: 'Casa', long: 'Residência e imóveis', quiz: 'a sua casa' },
-    { id: 'vida', name: 'Vida e saúde', long: 'Vida, pessoas e saúde', quiz: 'você e a sua família' },
-    { id: 'viagem', name: 'Viagem', long: 'Viagem', quiz: 'a sua viagem' },
-    { id: 'portateis', name: 'Portáteis', long: 'Equipamentos portáteis', quiz: 'o seu celular e eletrônicos' },
-    { id: 'empresa', name: 'Empresa', long: 'Empresas e negócios', quiz: 'a sua empresa' },
-    { id: 'agro', name: 'Agro', long: 'Agronegócio', quiz: 'a sua lavoura' },
-    { id: 'servicos', name: 'Serviços', long: 'Outros serviços', quiz: 'o seu dia a dia' }
+  // g: 'pf' (para você) ou 'pj' (para sua empresa) · t: cor do card · s: "seguro de ___" · a: outro assunto
+  // v: variações (perfis) que ficam dentro do produto · k: palavras extras para a busca
+  var GROUPS = [
+    { id: 'pf', name: 'Para você' },
+    { id: 'pj', name: 'Para sua empresa' }
   ];
 
   var P = [
-    // auto
-    { c: 'auto', n: 'Seguro Auto', d: 'O seguro do seu carro, com as coberturas que fazem sentido pra você.', i: 'Automobile', big: true },
-    { c: 'auto', n: 'Seguro Auto Jovem', d: 'Proteção do carro com vantagens para motoristas jovens.', i: 'Racing car' },
-    { c: 'auto', n: 'Seguro Auto Mulher', d: 'Protege o carro e também a motorista.', i: 'Rose' },
-    { c: 'auto', n: 'Seguro Auto Sênior', d: 'Vantagens para quem tem 60 anos ou mais.', i: 'Hot beverage' },
-    { c: 'auto', n: 'Seguro Auto Premium', d: 'Rede de oficinas premium, assistência 24h e concierge.', i: 'Glowing star' },
-    { c: 'auto', n: 'Seguro Auto Empresarial', d: 'A frota da sua empresa protegida, com benefícios.', i: 'Bus' },
-    { c: 'auto', n: 'Seguro Táxi', d: 'Serviços gratuitos, assistência e descontos para taxistas.', i: 'Taxi' },
-    { c: 'auto', n: 'Seguro para Caminhão', d: 'Proteção para quem vive na estrada.', i: 'Delivery truck' },
-    { c: 'auto', n: 'Carro Fácil (seminovos)', d: 'Você escolhe o carro e paga uma mensalidade.', i: 'Key' },
-    { c: 'auto', n: 'Centro Automotivo Porto', d: 'Manutenção do seu carro.', i: 'Wrench' },
-    { c: 'auto', n: 'Financiamento e Auto Crédito', d: 'Financiamento de veículos e empréstimo com o carro como garantia.', i: 'Money bag' },
-    { c: 'auto', n: 'Consórcio de Veículo', d: 'Planeje a compra do próximo carro.', i: 'Motorcycle' },
-    // casa
-    { c: 'casa', n: 'Seguro Residencial', d: 'Planos Fácil, Habitual, Apartamentos e Veraneio, para a casa de praia ou de campo.', i: 'House with garden', big: true },
-    { c: 'casa', n: 'Residencial Premium', d: 'Cobre obras de arte, joias, relógios, jardim e empregados.', i: 'Sparkles' },
-    { c: 'casa', n: 'Seguro Condomínio', d: 'Proteção para o prédio e as áreas comuns.', i: 'Office building' },
-    { c: 'casa', n: 'Seguro Imobiliária', d: 'Feito para imobiliárias e os imóveis que elas administram.', i: 'Round pushpin' },
-    { c: 'casa', n: 'Seguro Fiança Locatícia', d: 'O seguro aluguel: alugue sem precisar de fiador.', i: 'Locked' },
-    { c: 'casa', n: 'Capitalização para Aluguel', d: 'Título que substitui o fiador ou a caução.', i: 'Page facing up' },
-    { c: 'casa', n: 'Consórcio de Imóvel', d: 'Comprar, construir, reformar ou comprar um terreno, sem juros.', i: 'Building construction' },
-    // vida
-    { c: 'vida', n: 'Seguro de Vida', d: 'Vida Individual, Vida On e Vida Mais Mulher: indenização por morte e acidentes.', i: 'Red heart', big: true },
-    { c: 'vida', n: 'Vida em Grupo e Empresarial', d: 'Para os funcionários de PMEs e convenções coletivas.', i: 'Handshake' },
-    { c: 'vida', n: 'Acidentes Pessoais', d: 'Planos Plus e Individual Prazo Curto.', i: 'Umbrella with rain drops' },
-    { c: 'vida', n: 'Acidentes Pessoais Escolar', d: 'Proteção para alunos.', i: 'Backpack' },
-    { c: 'vida', n: 'Seguro Saúde', d: 'Plano de saúde para você, a família ou a empresa.', i: 'Stethoscope' },
-    { c: 'vida', n: 'Seguro Odontológico', d: 'Cuidado com o sorriso.', i: 'Tooth' },
-    { c: 'vida', n: 'Saúde Ocupacional', d: 'Saúde e segurança para quem trabalha na sua empresa.', i: 'Hospital' },
-    { c: 'vida', n: 'Petlove Saúde', d: 'Plano de saúde para o seu pet.', i: 'Dog face' },
-    { c: 'vida', n: 'Previdência', d: 'Complementa a sua aposentadoria.', i: 'Chart increasing' },
-    { c: 'vida', n: 'Previdência para Crianças', d: 'Por exemplo, para pagar a escola do seu filho.', i: 'Teddy bear' },
-    // viagem
-    { c: 'viagem', n: 'Seguro Viagem', d: 'Viaje tranquilo, no Brasil ou no exterior.', i: 'Airplane', big: true },
-    // portáteis
-    { c: 'portateis', n: 'Seguro Celular', d: 'Reposição em caso de dano ou roubo.', i: 'Mobile phone', big: true },
-    { c: 'portateis', n: 'Seguro Notebook', d: 'Reposição em caso de dano ou roubo.', i: 'Laptop' },
-    { c: 'portateis', n: 'Seguro Tablet', d: 'Reposição em caso de dano ou roubo.', i: 'Mobile phone with arrow' },
-    { c: 'portateis', n: 'Câmera Fotográfica', d: 'Reposição em caso de dano ou roubo.', i: 'Camera' },
-    { c: 'portateis', n: 'Filmadora', d: 'Reposição em caso de dano ou roubo.', i: 'Video camera' },
-    // empresa
-    { c: 'empresa', n: 'Seguros Empresariais', d: 'Porto Seguro Empresa: proteção para o seu negócio.', i: 'Briefcase', big: true },
-    { c: 'empresa', n: 'Seguro por ramo', d: 'Academias, bares e restaurantes, clínicas, escolas, estética, hotéis, perfumarias, petshops e concessionárias.', i: 'Fork and knife with plate' },
-    { c: 'empresa', n: 'Seguro Eventos', d: 'Para o seu evento acontecer sem susto.', i: 'Party popper' },
-    { c: 'empresa', n: 'Seguro Garantia', d: 'Para contratos e a Lei de Licitações.', i: 'Classical building' },
-    { c: 'empresa', n: 'Máquinas e Equipamentos', d: 'Proteção para os equipamentos da sua operação.', i: 'Gear' },
-    { c: 'empresa', n: 'Seguro Transportes', d: 'Mais Simples, Embarcador e Internacional, para importação e exportação.', i: 'Ship' },
-    { c: 'empresa', n: 'Crédito Consignado', d: 'Crédito para os funcionários da sua empresa.', i: 'Bank' },
-    { c: 'empresa', n: 'Capital de Giro (PJ)', d: 'Empréstimo para o caixa da empresa.', i: 'Dollar banknote' },
-    // agro
-    { c: 'agro', n: 'Seguro Grãos', d: 'Para milho, soja e trigo.', i: 'Ear of corn' },
-    { c: 'agro', n: 'Seguro Pomar', d: 'Ameixa, atemóia, caqui e outras frutas.', i: 'Cherries' },
-    { c: 'agro', n: 'Seguro Horta', d: 'Cobre danos causados por granizo.', i: 'Seedling' },
-    // serviços
-    { c: 'servicos', n: 'Cartão Porto Seguro', d: 'Cartão de crédito Visa e Mastercard.', i: 'Credit card' },
-    { c: 'servicos', n: 'Porto Faz', d: 'Mais de 200 serviços para a casa, o carro e o dia a dia.', i: 'Hammer and wrench' },
-    { c: 'servicos', n: 'Consórcio', d: 'Para planejar a próxima conquista.', i: 'Coin' }
+    // para você
+    { id: 'auto', g: 'pf', t: 'auto', n: 'Seguro Auto', i: 'Automobile', s: 'auto', vl: 'Perfis',
+      d: 'Seu carro protegido, com as coberturas certas para o seu perfil.',
+      v: ['Jovem', 'Mulher', 'Sênior', 'Premium', 'Táxi', 'Carro por assinatura e seminovos'],
+      k: 'carro veiculo veículo automovel automóvel taxista assinatura seminovo' },
+    { id: 'residencial', g: 'pf', t: 'casa', n: 'Seguro Residencial', i: 'House with garden', s: 'residência', vl: 'Planos',
+      d: 'Sua casa ou apartamento protegidos contra imprevistos.',
+      v: ['Habitual', 'Apartamento', 'Veraneio (casa de praia ou de campo)', 'Premium', 'Fácil'],
+      k: 'casa lar residencia moradia praia campo' },
+    { id: 'vida', g: 'pf', t: 'vida', n: 'Seguro de Vida', i: 'Red heart', s: 'vida', vl: 'Planos',
+      d: 'Tranquilidade para a sua família se algo acontecer com você.',
+      v: ['Vida', 'Vida On', 'Individual', 'Mais Mulher'], k: 'familia família morte' },
+    { id: 'ap', g: 'pf', t: 'vida', n: 'Acidentes Pessoais', i: 'Adhesive bandage', s: 'acidentes pessoais', vl: 'Planos',
+      d: 'Indenização em caso de acidente, para você ou para os alunos da sua escola.',
+      v: ['Prazo Curto', 'Plus', 'Escolar'], k: 'acidente ap aluno escola' },
+    { id: 'viagem', g: 'pf', t: 'viagem', n: 'Seguro Viagem', i: 'Airplane', s: 'viagem',
+      d: 'Viaje tranquilo, no Brasil ou no exterior.', v: [], k: 'ferias férias exterior internacional intercambio intercâmbio' },
+    { id: 'portateis', g: 'pf', t: 'portateis', n: 'Equipamentos Portáteis', i: 'Mobile phone', s: 'equipamentos portáteis', vl: 'Equipamentos',
+      d: 'Reposição do aparelho em caso de roubo ou dano.',
+      v: ['Celular', 'Notebook', 'Tablet', 'Câmera', 'Filmadora'], k: 'smartphone iphone telefone laptop ipad camera fotografica eletronico eletrônico' },
+    { id: 'saude', g: 'pf', t: 'vida', n: 'Saúde e Odonto', i: 'Stethoscope', vl: 'Planos',
+      d: 'Planos de saúde e odontológicos para você e a sua família.',
+      v: ['Plano de Saúde', 'Odontológico'], k: 'saude medico médico dentista dente odonto convenio convênio' },
+    { id: 'pet', g: 'pf', t: 'servicos', n: 'Plano de Saúde Pet', i: 'Dog face', a: 'plano de saúde para pets',
+      d: 'Consultas e cuidados para o seu cachorro ou gato.', v: [], k: 'pet cachorro cao cão gato animal veterinario veterinário' },
+    { id: 'previdencia', g: 'pf', t: 'servicos', n: 'Previdência', i: 'Chart increasing', a: 'previdência', vl: 'Planos',
+      d: 'Guarde dinheiro hoje para a aposentadoria ou para o futuro dos seus filhos.',
+      v: ['Previdência', 'Previdência para Crianças'], k: 'aposentadoria pgbl vgbl filho criança crianca futuro' },
+    { id: 'aluguel', g: 'pf', t: 'casa', n: 'Seguro Aluguel', i: 'Key', s: 'aluguel', vl: 'Opções',
+      d: 'Alugue um imóvel sem precisar de fiador.',
+      v: ['Fiança Locatícia', 'Título de Capitalização para Aluguel', 'Seguro Imobiliária'], k: 'fiador fianca fiança locacao locação capitalizacao imobiliaria inquilino' },
+    { id: 'consorcio', g: 'pf', t: 'servicos', n: 'Consórcio', i: 'Coin', a: 'consórcio', vl: 'Tipos',
+      d: 'Planeje a compra do carro ou do imóvel sem pagar juros.',
+      v: ['Veículo', 'Imóvel'], k: 'carta de credito carro casa apartamento' },
+    { id: 'credito', g: 'pf', t: 'servicos', n: 'Crédito e Financiamento', i: 'Money bag', a: 'crédito e financiamento', vl: 'Opções',
+      d: 'Crédito para comprar o carro, reforçar o caixa ou organizar as contas.',
+      v: ['Financiamento de Veículos', 'Empréstimo com Garantia de Veículo', 'Crédito Consignado', 'Capital de Giro'], k: 'emprestimo empréstimo financiar dinheiro credito' },
+    // para sua empresa
+    { id: 'ramos', g: 'pj', t: 'empresa', n: 'Seguro Empresarial por segmento', i: 'Briefcase', s: 'empresa', vl: 'Ramos',
+      d: 'Proteção para o seu negócio, com coberturas pensadas para o seu ramo.',
+      v: ['Concessionárias', 'Escolas', 'Academias', 'Bares e Restaurantes', 'Clínicas e Consultórios', 'Petshops e Veterinárias', 'Estética e Beleza', 'Hotéis e Pousadas', 'Perfumarias'],
+      k: 'empresarial empresa negocio negócio loja comercio comércio escritorio' },
+    { id: 'condominio', g: 'pj', t: 'casa', n: 'Seguro Condomínio', i: 'Office building', s: 'condomínio',
+      d: 'Proteção para o prédio, as áreas comuns e quem trabalha no condomínio.', v: [], k: 'predio prédio sindico síndico' },
+    { id: 'vidagrupo', g: 'pj', t: 'vida', n: 'Vida em Grupo e Benefícios', i: 'Handshake', a: 'vida em grupo e benefícios', vl: 'Opções',
+      d: 'Seguro de vida e benefícios para quem trabalha na sua empresa.',
+      v: ['Vida Empresarial', 'Vida em Grupo', 'Convenções Coletivas', 'Saúde Ocupacional'], k: 'funcionario funcionário colaborador beneficio' },
+    { id: 'frota', g: 'pj', t: 'auto', n: 'Frota e Caminhão', i: 'Delivery truck', s: 'frota e caminhão', vl: 'Opções',
+      d: 'Seguro para os veículos da empresa e para caminhões.',
+      v: ['Auto Empresarial', 'Seguro Caminhão'], k: 'frota caminhao caminhão carro empresa veiculo' },
+    { id: 'transportes', g: 'pj', t: 'viagem', n: 'Transportes', i: 'Ship', s: 'transportes', vl: 'Modalidades',
+      d: 'A carga da sua empresa protegida no Brasil e no exterior.',
+      v: ['Nacional', 'Embarcador', 'Internacional'], k: 'carga mercadoria importacao importação exportacao exportação frete' },
+    { id: 'garantia', g: 'pj', t: 'empresa', n: 'Seguro Garantia', i: 'Classical building', s: 'garantia',
+      d: 'Garante o cumprimento de contratos e licitações.', v: [], k: 'licitacao licitação contrato obra' },
+    { id: 'maquinas', g: 'pj', t: 'portateis', n: 'Máquinas e Equipamentos', i: 'Gear', s: 'máquinas e equipamentos',
+      d: 'Proteção para as máquinas e os equipamentos da sua operação.', v: [], k: 'maquina máquina equipamento industria indústria' },
+    { id: 'eventos', g: 'pj', t: 'casa', n: 'Seguro Eventos', i: 'Party popper', s: 'eventos',
+      d: 'Para o seu evento acontecer sem susto.', v: [], k: 'festa show casamento feira' },
+    { id: 'agro', g: 'pj', t: 'agro', n: 'Agronegócio', i: 'Ear of corn', s: 'agronegócio', vl: 'Culturas',
+      d: 'Proteção para a produção de grãos, frutas e hortaliças.',
+      v: ['Grãos', 'Pomar', 'Horta'], k: 'agro lavoura fazenda milho soja trigo fruta granizo rural' }
   ];
+  function byId(id) { for (var k = 0; k < P.length; k++) if (P[k].id === id) return P[k]; }
+  function byName(n) { for (var k = 0; k < P.length; k++) if (P[k].n === n) return P[k]; }
 
   var PHONES = [
     { n: 'Porto Seguro Auto', rows: [['SAC', '0800 727 2766'], ['Sinistro', '333-PORTO', 'Grande SP e Rio'], ['Sinistro', '4004-PORTO', 'Capitais'], ['Sinistro', '0800 727 0800', 'Demais localidades']] },
@@ -135,11 +116,8 @@
     { n: 'Portoseg Crédito e Financiamento', rows: [['SAC', '0800 727 2745'], ['Atendimento', '3366-6066', 'SP']] },
     { n: 'Porto Consórcio', rows: [['SAC', '0800 727 2743'], ['Atendimento', '3366-3006', 'SP'], ['Atendimento', '0800 721 3006']] },
     { n: 'Porto Saúde e Odonto', rows: [['SAC', '0800 727 2762'], ['Atendimento', '3366-3003', 'SP'], ['Atendimento', '0800 727 2800']] },
-    { n: 'Cartão Porto Seguro Visa', rows: [['SAC', '0800 727 2769'], ['Atendimento', '4004-3600', 'SP'], ['Atendimento', '0800 727 7477']] },
     { n: 'Azul Seguros', rows: [['SAC', '0800 703 1280'], ['Atendimento', '4004-3700', 'Capitais'], ['Atendimento', '0800 703 0203']] }
   ];
-
-  function catById(id) { for (var k = 0; k < CATS.length; k++) if (CATS[k].id === id) return CATS[k]; }
 
   /* ---------- toast ---------- */
   var toastEl = document.querySelector('[data-toast]'), toastT;
@@ -153,24 +131,18 @@
   /* ---------- links de WhatsApp com mensagem ---------- */
   document.querySelectorAll('[data-wa]').forEach(function (a) { a.href = waLink(a.getAttribute('data-wa')); });
 
-  /* ---------- tema ---------- */
+  /* ---------- tema: sempre abre no claro; o botão troca só durante a visita ---------- */
   var themeBtn = document.querySelector('[data-theme-toggle]');
-  function isDark() {
-    var t = document.documentElement.dataset.theme;
-    if (t) return t === 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }
+  try { localStorage.removeItem('gz-theme'); } catch (e) {}
+  function isDark() { return document.documentElement.dataset.theme === 'dark'; }
   function syncTheme() {
     var d = isDark();
     themeBtn.setAttribute('aria-pressed', String(d));
     themeBtn.setAttribute('aria-label', d ? 'Ativar modo claro' : 'Ativar modo escuro');
   }
-  if (isDark() && !document.documentElement.dataset.theme) document.documentElement.dataset.theme = 'dark';
   syncTheme();
   themeBtn.addEventListener('click', function () {
-    var next = isDark() ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('gz-theme', next); } catch (e) {}
+    document.documentElement.dataset.theme = isDark() ? 'light' : 'dark';
     syncTheme();
   });
 
@@ -200,55 +172,144 @@
     requestAnimationFrame(step);
   }
 
-  /* ---------- produtos: chips + bento ---------- */
+  /* ---------- produtos: abas + busca + cards ---------- */
   var bento = document.querySelector('[data-bento]'), chipsEl = document.querySelector('[data-chips]');
-  var current = 'todos';
-  function chipHTML(id, label, n) {
-    return '<button type="button" class="chip" data-filter="' + id + '" aria-pressed="' + (id === current) + '">' + esc(label) + ' <span class="chip__n">' + n + '</span></button>';
-  }
-  chipsEl.innerHTML = chipHTML('todos', 'Todos', P.length) + CATS.map(function (c) {
-    return chipHTML(c.id, c.name, P.filter(function (p) { return p.c === c.id; }).length);
+  var searchIn = document.querySelector('[data-product-search]'), searchInfo = document.querySelector('[data-product-info]');
+  var current = 'pf';
+  var arrowSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+  chipsEl.innerHTML = GROUPS.map(function (g) {
+    var n = P.filter(function (p) { return p.g === g.id; }).length;
+    return '<button type="button" class="chip" data-filter="' + g.id + '" aria-pressed="' + (g.id === current) + '">' + esc(g.name) + ' <span class="chip__n">' + n + '</span></button>';
   }).join('');
 
-  var arrowSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // busca: todas as palavras precisam aparecer no produto; uma variação que case é destacada
+  function search(q) {
+    var words = norm(q).split(/\s+/).filter(Boolean), out = [];
+    P.forEach(function (p) {
+      var hay = norm([p.n, p.d, p.k || '', GROUPS[p.g === 'pf' ? 0 : 1].name].concat(p.v).join(' '));
+      if (!words.every(function (w) { return hay.indexOf(w) > -1; })) return;
+      var hit = null, best = 0;
+      p.v.forEach(function (v) {
+        var nv = norm(v), score = words.filter(function (w) { return nv.indexOf(w) > -1; }).length;
+        if (score > best) { best = score; hit = v; }
+      });
+      out.push({ p: p, hit: hit });
+    });
+    return out;
+  }
+
+  function cardHTML(p, hit, idx) {
+    var big = p.big && !hit;
+    var opts = p.v.length
+      ? '<p class="card__vars">' + (hit ? 'Inclui <mark>' + esc(hit) + '</mark>' : p.v.length + ' ' + esc((p.vl || 'opções').toLowerCase())) + '</p>'
+      : '';
+    return '<article class="card' + (big ? ' card--big' : '') + '" data-cat="' + p.t + '" style="--i:' + Math.min(idx, 16) + '">' +
+      '<img class="card__icon" src="' + icon(p.i) + '" alt="" width="96" height="96" loading="lazy" decoding="async">' +
+      '<h3>' + esc(p.n) + '</h3>' +
+      '<p>' + esc(p.d) + '</p>' + opts +
+      '<div class="card__cta">' +
+      '<a href="' + waProduto(p, hit) + '" target="_blank" rel="noopener">Solicite uma cotação ' + arrowSVG + '</a>' +
+      (p.v.length ? '<button type="button" class="card__more" data-open="' + p.id + '"' + (hit ? ' data-pick="' + esc(hit) + '"' : '') + '>Ver ' + esc((p.vl || 'opções').toLowerCase()) + '</button>' : '') +
+      '</div></article>';
+  }
+
   function renderProducts() {
-    var list = current === 'todos' ? P : P.filter(function (p) { return p.c === current; });
-    bento.innerHTML = list.map(function (p, idx) {
-      var cat = catById(p.c);
-      var big = p.big && (current === 'todos' || list.length > 2);
-      return '<article class="card' + (big ? ' card--big' : '') + '" data-cat="' + p.c + '" style="--i:' + Math.min(idx, 16) + '">' +
-        '<img class="card__icon" src="' + icon(p.i) + '" alt="" width="96" height="96" loading="lazy" decoding="async">' +
-        '<span class="card__tag">' + esc(cat.long) + '</span>' +
-        '<h3>' + esc(p.n) + '</h3>' +
-        '<p>' + esc(p.d) + '</p>' +
-        '<div class="card__cta"><a href="' + waProduto(p.n) + '" target="_blank" rel="noopener" aria-label="Cotar ' + esc(p.n) + ' no WhatsApp">Cotar ' + arrowSVG + '</a></div>' +
-        '</article>';
-    }).join('');
+    var q = searchIn.value.trim(), list;
+    if (q) {
+      list = search(q);
+      searchInfo.textContent = list.length
+        ? list.length + (list.length === 1 ? ' produto encontrado' : ' produtos encontrados') + ' para “' + q + '”.'
+        : 'Nada encontrado para “' + q + '”. Tente “auto”, “celular” ou “condomínio”, ou fale com a gente no WhatsApp.';
+      searchInfo.hidden = false;
+    } else {
+      list = P.filter(function (p) { return p.g === current; }).map(function (p) { return { p: p, hit: null }; });
+      searchInfo.hidden = true;
+    }
+    chipsEl.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', String(!q && b.getAttribute('data-filter') === current)); });
+    bento.innerHTML = list.map(function (r, idx) { return cardHTML(r.p, r.hit, idx); }).join('');
   }
   function setFilter(id) {
     current = id;
-    chipsEl.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === id)); });
+    searchIn.value = '';
     renderProducts();
   }
   chipsEl.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b) setFilter(b.getAttribute('data-filter')); });
+  var searchT;
+  searchIn.addEventListener('input', function () { clearTimeout(searchT); searchT = setTimeout(renderProducts, 120); });
   renderProducts();
+
+  /* ---------- página do produto (janela com as variações) ---------- */
+  var dlg = document.querySelector('[data-product-dialog]');
+  var dlgBody = dlg.querySelector('[data-dialog-body]');
+  var lastOpener = null;
+  function openProduct(id, pick) {
+    var p = byId(id); if (!p) return;
+    var chosen = pick || null;
+    function draw() {
+      dlgBody.innerHTML =
+        '<img class="pd__icon" src="' + icon(p.i) + '" alt="" width="96" height="96">' +
+        '<p class="pd__group">' + esc(p.g === 'pf' ? 'Para você' : 'Para sua empresa') + '</p>' +
+        '<h2 class="pd__title" id="pd-title">' + esc(p.n) + '</h2>' +
+        '<p class="pd__desc">' + esc(p.d) + '</p>' +
+        '<h3 class="pd__label" id="pd-vars">' + esc(p.vl || 'Opções') + '</h3>' +
+        '<p class="pd__hint">Toque numa opção para incluir na cotação.</p>' +
+        '<div class="pd__vars" role="group" aria-labelledby="pd-vars">' + p.v.map(function (v) {
+          return '<button type="button" class="pd__var" aria-pressed="' + (v === chosen) + '" data-var="' + esc(v) + '">' + esc(v) + '</button>';
+        }).join('') + '</div>' +
+        '<a class="btn btn--primary btn--lg mag pd__cta" href="' + waProduto(p, chosen) + '" target="_blank" rel="noopener"><span>Solicite uma cotação' + (chosen ? ': ' + esc(chosen) : '') + '</span>' + arrowSVG.replace('<svg', '<svg class="arrow"') + '</a>';
+      bindMagnet(dlgBody.querySelectorAll('.mag'));
+    }
+    draw();
+    dlgBody.onclick = function (e) {
+      var b = e.target.closest('[data-var]'); if (!b) return;
+      var v = b.getAttribute('data-var');
+      chosen = chosen === v ? null : v;
+      draw();
+      var again = dlgBody.querySelector('[data-var="' + v.replace(/"/g, '\\"') + '"]'); if (again) again.focus();
+    };
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    document.documentElement.classList.add('has-dialog');
+  }
+  function closeProduct() {
+    if (dlg.open) { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+  }
+  dlg.addEventListener('close', function () {
+    document.documentElement.classList.remove('has-dialog');
+    if (lastOpener) lastOpener.focus();
+  });
+  dlg.querySelector('[data-dialog-close]').addEventListener('click', closeProduct);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) closeProduct(); });
+  bento.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open]'); if (!b) return;
+    lastOpener = b;
+    openProduct(b.getAttribute('data-open'), b.getAttribute('data-pick'));
+  });
 
   /* ---------- quiz ---------- */
   var quizRes = document.querySelector('[data-quiz-result]');
-  var quizMsg = { auto: 'Seguro Auto', casa: 'Seguro Residencial', vida: 'Seguro de Vida', viagem: 'Seguro Viagem', portateis: 'Seguro Celular', empresa: 'Seguros Empresariais' };
+  var QUIZ = {
+    auto: { what: 'o seu carro', main: 'auto', more: ['credito', 'consorcio'] },
+    casa: { what: 'a sua casa', main: 'residencial', more: ['aluguel', 'consorcio'] },
+    vida: { what: 'você e a sua família', main: 'vida', more: ['ap', 'saude', 'previdencia'] },
+    viagem: { what: 'a sua viagem', main: 'viagem', more: ['ap'] },
+    portateis: { what: 'o seu celular e eletrônicos', main: 'portateis', more: [] },
+    empresa: { what: 'a sua empresa', main: 'ramos', more: ['vidagrupo', 'frota', 'condominio'] }
+  };
   document.querySelectorAll('.opt').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var id = btn.getAttribute('data-cat'), cat = catById(id);
+      var q = QUIZ[btn.getAttribute('data-cat')], p = byId(q.main);
       document.querySelectorAll('.opt').forEach(function (o) { o.setAttribute('aria-pressed', String(o === btn)); });
-      var items = P.filter(function (p) { return p.c === id; });
+      var tags = p.v.length ? p.v : [];
       quizRes.hidden = false;
       quizRes.innerHTML =
-        '<h3>Para proteger ' + esc(cat.quiz) + ', temos ' + items.length + (items.length === 1 ? ' opção' : ' opções') + ':</h3>' +
-        '<ul class="quiz__list">' + items.slice(0, 6).map(function (p) { return '<li>' + esc(p.n) + '</li>'; }).join('') +
-        (items.length > 6 ? '<li>+' + (items.length - 6) + '</li>' : '') + '</ul>' +
+        '<h3>Para proteger ' + esc(q.what) + ', indicamos: ' + esc(p.n) + '.</h3>' +
+        (tags.length ? '<ul class="quiz__list">' + tags.slice(0, 6).map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + (tags.length > 6 ? '<li>+' + (tags.length - 6) + '</li>' : '') + '</ul>' : '') +
+        (q.more.length ? '<p class="quiz__more">Também combina: ' + q.more.map(function (id) { return esc(byId(id).n); }).join(', ') + '.</p>' : '') +
         '<div class="quiz__actions">' +
-        '<a class="btn btn--primary mag" href="' + waProduto(quizMsg[id]) + '" target="_blank" rel="noopener"><span>Cotar ' + esc(quizMsg[id]) + ' no WhatsApp</span>' + arrowSVG.replace('<svg', '<svg class="arrow"') + '</a>' +
-        '<button type="button" class="link" data-see="' + id + '">Ver todos de ' + esc(cat.name) + '</button>' +
+        '<a class="btn btn--primary mag" href="' + waProduto(p) + '" target="_blank" rel="noopener"><span>Solicite uma cotação</span>' + arrowSVG.replace('<svg', '<svg class="arrow"') + '</a>' +
+        '<button type="button" class="link" data-see="' + p.g + '">Ver produtos ' + (p.g === 'pf' ? 'para você' : 'para sua empresa') + '</button>' +
         '</div>';
       bindMagnet(quizRes.querySelectorAll('.mag'));
     });
@@ -328,8 +389,8 @@
   /* ---------- formulário ---------- */
   var form = document.querySelector('[data-form]');
   var sel = form.querySelector('[data-product-select]');
-  sel.innerHTML += CATS.map(function (c) {
-    return '<optgroup label="' + esc(c.long) + '">' + P.filter(function (p) { return p.c === c.id; }).map(function (p) {
+  sel.innerHTML += GROUPS.map(function (g) {
+    return '<optgroup label="' + esc(g.name) + '">' + P.filter(function (p) { return p.g === g.id; }).map(function (p) {
       return '<option>' + esc(p.n) + '</option>';
     }).join('') + '</optgroup>';
   }).join('');
@@ -421,7 +482,7 @@
   form.querySelector('[data-form-wa]').addEventListener('click', function () {
     if (form.elements.website.value) return;
     if (!validate()) return;
-    window.open(waProduto(form.elements.produto.value, '\n\n' + summary()), '_blank', 'noopener');
+    window.open(waProduto(byName(form.elements.produto.value), null, '\n\n' + summary()), '_blank', 'noopener');
     showOk('Abrimos o WhatsApp com a sua proposta. É só enviar a mensagem.');
   });
   form.querySelector('[data-form-reset]').addEventListener('click', function () {
