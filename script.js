@@ -42,17 +42,20 @@
 
   var P = [
     // para você
-    { id: 'auto', g: 'pf', t: 'auto', n: 'Seguro Auto', i: 'Automobile', s: 'auto', vl: 'Perfis',
+    { id: 'auto', g: 'pf', t: 'auto', big: true, n: 'Seguro Auto', i: 'Automobile', s: 'auto', vl: 'Perfis',
       d: 'Seu carro protegido, com as coberturas certas para o seu perfil.',
       v: ['Jovem', 'Mulher', 'Sênior', 'Premium', 'Táxi', 'Carro por assinatura e seminovos'],
       k: 'carro veiculo veículo automovel automóvel taxista assinatura seminovo' },
+    { id: 'saude', g: 'pf', t: 'vida', n: 'Saúde e Odonto', i: 'Stethoscope', vl: 'Planos',
+      d: 'Planos de saúde e odontológicos para você e a sua família.',
+      v: ['Plano de Saúde', 'Odontológico'], k: 'saude medico médico dentista dente odonto convenio convênio' },
+    { id: 'vida', g: 'pf', t: 'vida', n: 'Seguro de Vida', i: 'Red heart', s: 'vida', vl: 'Planos',
+      d: 'Tranquilidade para a sua família se algo acontecer com você.',
+      v: ['Vida', 'Vida On', 'Individual', 'Mais Mulher'], k: 'familia família morte' },
     { id: 'residencial', g: 'pf', t: 'casa', n: 'Seguro Residencial', i: 'House with garden', s: 'residência', vl: 'Planos',
       d: 'Sua casa ou apartamento protegidos contra imprevistos.',
       v: ['Habitual', 'Apartamento', 'Veraneio (casa de praia ou de campo)', 'Premium', 'Fácil'],
       k: 'casa lar residencia moradia praia campo' },
-    { id: 'vida', g: 'pf', t: 'vida', n: 'Seguro de Vida', i: 'Red heart', s: 'vida', vl: 'Planos',
-      d: 'Tranquilidade para a sua família se algo acontecer com você.',
-      v: ['Vida', 'Vida On', 'Individual', 'Mais Mulher'], k: 'familia família morte' },
     { id: 'ap', g: 'pf', t: 'vida', n: 'Acidentes Pessoais', i: 'Adhesive bandage', s: 'acidentes pessoais', vl: 'Planos',
       d: 'Indenização em caso de acidente, para você ou para os alunos da sua escola.',
       v: ['Prazo Curto', 'Plus', 'Escolar'], k: 'acidente ap aluno escola' },
@@ -61,11 +64,6 @@
     { id: 'portateis', g: 'pf', t: 'portateis', n: 'Equipamentos Portáteis', i: 'Mobile phone', s: 'equipamentos portáteis', vl: 'Equipamentos',
       d: 'Reposição do aparelho em caso de roubo ou dano.',
       v: ['Celular', 'Notebook', 'Tablet', 'Câmera', 'Filmadora'], k: 'smartphone iphone telefone laptop ipad camera fotografica eletronico eletrônico' },
-    { id: 'saude', g: 'pf', t: 'vida', n: 'Saúde e Odonto', i: 'Stethoscope', vl: 'Planos',
-      d: 'Planos de saúde e odontológicos para você e a sua família.',
-      v: ['Plano de Saúde', 'Odontológico'], k: 'saude medico médico dentista dente odonto convenio convênio' },
-    { id: 'pet', g: 'pf', t: 'servicos', n: 'Plano de Saúde Pet', i: 'Dog face', a: 'plano de saúde para pets',
-      d: 'Consultas e cuidados para o seu cachorro ou gato.', v: [], k: 'pet cachorro cao cão gato animal veterinario veterinário' },
     { id: 'previdencia', g: 'pf', t: 'servicos', n: 'Previdência', i: 'Chart increasing', a: 'previdência', vl: 'Planos',
       d: 'Guarde dinheiro hoje para a aposentadoria ou para o futuro dos seus filhos.',
       v: ['Previdência', 'Previdência para Crianças'], k: 'aposentadoria pgbl vgbl filho criança crianca futuro' },
@@ -160,6 +158,7 @@
 
   /* ---------- contadores ---------- */
   document.querySelectorAll('[data-count-products]').forEach(function (el) { el.setAttribute('data-count', P.length); el.textContent = P.length; });
+  document.querySelectorAll('[data-count-group]').forEach(function (el) { var n = P.filter(function (p) { return p.g === el.getAttribute('data-count-group'); }).length; el.setAttribute('data-count', n); el.textContent = n; });
   function countUp(el) {
     var end = +el.getAttribute('data-count'); if (!end || reduce) { el.textContent = end || el.textContent; return; }
     var t0 = null, dur = 1100;
