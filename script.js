@@ -105,27 +105,6 @@
   function byId(id) { for (var k = 0; k < P.length; k++) if (P[k].id === id) return P[k]; }
   function byName(n) { for (var k = 0; k < P.length; k++) if (P[k].n === n) return P[k]; }
 
-  var PHONES = [
-    { n: 'Porto Seguro Auto', rows: [['SAC', '0800 727 2766'], ['Sinistro', '333-PORTO', 'Grande SP e Rio'], ['Sinistro', '4004-PORTO', 'Capitais'], ['Sinistro', '0800 727 0800', 'Demais localidades']] },
-    { n: 'Porto Ramos Elementares', note: 'Residência, empresa, condomínio e outros', rows: [['SAC', '0800 727 2765'], ['Sinistro', '3366-3110', 'SP'], ['Sinistro', '0800 727 8118']] },
-    { n: 'Porto Aluguel', rows: [['SAC', '0800 727 2748'], ['Sinistro', '3258-4835', 'SP'], ['Sinistro', '0800 727 0901']] },
-    { n: 'Porto Transportes', rows: [['SAC', '0800 727 2761'], ['Sinistro', '3366-8080', 'SP'], ['Sinistro', '0800 727 2755']] },
-    { n: 'Porto Vida e Previdência', rows: [['SAC', '0800 727 2746'], ['Atendimento', '3366-3377', 'SP'], ['Atendimento', '0800 727 9393']] },
-    { n: 'Portoseg Crédito e Financiamento', rows: [['SAC', '0800 727 2745'], ['Atendimento', '3366-6066', 'SP']] },
-    { n: 'Porto Consórcio', rows: [['SAC', '0800 727 2743'], ['Atendimento', '3366-3006', 'SP'], ['Atendimento', '0800 721 3006']] },
-    { n: 'Porto Saúde e Odonto', rows: [['SAC', '0800 727 2762'], ['Atendimento', '3366-3003', 'SP'], ['Atendimento', '0800 727 2800']] },
-    { n: 'Azul Seguros', rows: [['SAC', '0800 703 1280'], ['Atendimento', '4004-3700', 'Capitais'], ['Atendimento', '0800 703 0203']] }
-  ];
-
-  /* ---------- toast ---------- */
-  var toastEl = document.querySelector('[data-toast]'), toastT;
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('is-on');
-    clearTimeout(toastT);
-    toastT = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2200);
-  }
-
   /* ---------- links de WhatsApp com mensagem ---------- */
   document.querySelectorAll('[data-wa]').forEach(function (a) { a.href = waLink(a.getAttribute('data-wa')); });
 
@@ -338,51 +317,6 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); selectTab((i + 1) % tabBtns.length, true); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); selectTab((i - 1 + tabBtns.length) % tabBtns.length, true); }
     });
-  });
-
-  /* ---------- telefones ---------- */
-  var phonesEl = document.querySelector('[data-phones]'), phonesEmpty = document.querySelector('[data-phones-empty]');
-  var copySVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-  var okSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var letters = { P: 7, O: 6, R: 7, T: 8 };
-  function telHref(num, where) {
-    var digits = num.replace(/[A-Z]/g, function (c) { return letters[c]; }).replace(/\D/g, '');
-    if (where === 'SP' && digits.length === 8 && !/^400/.test(digits)) digits = '+5511' + digits;
-    return 'tel:' + digits;
-  }
-  function norm(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
-  function renderPhones(q) {
-    var nq = norm(q || '');
-    var list = PHONES.filter(function (p) { return !nq || norm(p.n + ' ' + (p.note || '')).indexOf(nq) > -1; });
-    phonesEmpty.hidden = list.length > 0;
-    phonesEl.innerHTML = list.map(function (p) {
-      return '<article class="phone"><h3>' + esc(p.n) + '</h3>' + (p.note ? '<p class="phone__note">' + esc(p.note) + '</p>' : '') +
-        '<ul class="phone__rows">' + p.rows.map(function (r) {
-          return '<li class="phone__row"><span class="phone__kind' + (r[0] === 'Sinistro' ? ' phone__kind--sin' : '') + '">' + r[0] + '</span>' +
-            '<span class="phone__main"><a class="phone__num" href="' + telHref(r[1], r[2]) + '">' + r[1] + '</a>' +
-            (r[2] ? '<span class="phone__where">' + esc(r[2]) + '</span>' : '') + '</span>' +
-            '<button type="button" class="copy" data-copy="' + r[1] + '" aria-label="Copiar ' + r[1] + '">' + copySVG + '</button></li>';
-        }).join('') + '</ul></article>';
-    }).join('');
-  }
-  renderPhones('');
-  document.querySelector('[data-phone-search]').addEventListener('input', function (e) { renderPhones(e.target.value); });
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
-    return new Promise(function (res, rej) {
-      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy') ? res() : rej(); } catch (err) { rej(err); }
-      ta.remove();
-    });
-  }
-  phonesEl.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-copy]'); if (!b) return;
-    var num = b.getAttribute('data-copy');
-    copyText(num).then(function () {
-      b.classList.add('is-done'); b.innerHTML = okSVG; toast('Número ' + num + ' copiado');
-      setTimeout(function () { b.classList.remove('is-done'); b.innerHTML = copySVG; }, 1800);
-    }, function () { toast('Não deu para copiar. Segure o número para copiar.'); });
   });
 
   /* ---------- formulário ---------- */

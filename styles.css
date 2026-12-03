@@ -474,9 +474,8 @@ p { margin: 0; }
   .step:nth-child(2):hover { transform: translateY(-6px) rotate(1deg); }
 }
 
-/* ---------- telefones ---------- */
+/* ---------- busca ---------- */
 .search { display: grid; gap: 8px; max-width: 520px; margin-bottom: 24px; }
-.search__label { font-weight: 600; font-size: 15px; }
 .search__box { position: relative; }
 .search__box svg { position: absolute; left: 18px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); }
 .search input {
@@ -486,34 +485,6 @@ p { margin: 0; }
 }
 .search input:focus { outline: none; box-shadow: 0 0 0 4px color-mix(in oklab, var(--blue) 45%, transparent); }
 .search input::placeholder { color: var(--muted); }
-.phones { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
-.phone {
-  background: var(--surface); border-radius: var(--r-lg); padding: 20px 20px 12px; border: 2px solid transparent;
-  transition: border-color .2s, transform .35s var(--spring);
-  animation: cardIn .4s var(--spring) both;
-}
-.phone:hover { border-color: var(--ink); transform: translateY(-3px); }
-.phone h3 { font-size: 19px; letter-spacing: -.02em; line-height: 1.2; }
-.phone__note { color: var(--muted); font-size: 14px; margin-top: 2px; }
-.phone__rows { list-style: none; padding: 0; margin: 12px 0 0; }
-.phone__row { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); min-height: 52px; }
-.phone__kind { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--alt); flex: none; }
-.phone__kind--sin { background: #FFE0CF; color: #17150F; }
-:root[data-theme="dark"] .phone__kind--sin { background: #4A2A1C; color: #FFE0CF; }
-.phone__main { display: grid; gap: 0; padding-block: 6px; min-width: 0; }
-.phone__num { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none; }
-.phone__num:hover { text-decoration: underline; text-decoration-color: var(--blue); text-underline-offset: 4px; }
-.phone__where { color: var(--muted); font-size: 13px; line-height: 1.3; }
-.copy {
-  margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: none;
-  display: grid; place-items: center; cursor: pointer;
-  transition: transform .3s var(--spring), background-color .2s, border-color .2s;
-}
-.copy svg { width: 18px; height: 18px; }
-.copy:hover { border-color: var(--ink); transform: scale(1.08); }
-.copy:active { transform: scale(.88); }
-.copy.is-done { background: var(--yellow); border-color: #17150F; color: #17150F; }
-.phones__empty { padding: 24px 0; color: var(--muted); font-size: 17px; }
 
 /* ---------- quem somos ---------- */
 .about { display: grid; gap: 28px; }
@@ -631,14 +602,6 @@ p { margin: 0; }
 .wa-float:active { transform: scale(.9); }
 @keyframes pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(1.7); opacity: 0; } }
 
-/* ---------- toast ---------- */
-.toast {
-  position: fixed; left: 50%; bottom: 28px; z-index: 70; transform: translate(-50%, calc(100% + 48px)); visibility: hidden;
-  background: #17150F; color: #F4F1E8; padding: 12px 20px; border-radius: 999px; font-weight: 600; font-size: 15px;
-  border: 2px solid var(--yellow); box-shadow: 0 12px 28px -8px rgba(0, 0, 0, .45);
-  transition: transform .45s var(--spring); pointer-events: none; white-space: nowrap;
-}
-.toast.is-on { transform: translate(-50%, 0); visibility: visible; }
 
 /* ---------- animações de entrada ---------- */
 .float { animation: float 5s ease-in-out infinite; }
@@ -716,3 +679,8 @@ p { margin: 0; }
   .prodbar .chips { flex-wrap: nowrap; width: 100%; }
   .prodbar .chip { flex: 1 1 auto; justify-content: center; padding: 0 12px; font-size: 14.5px; gap: 6px; white-space: nowrap; }
 }
+
+.steps__cta { display: flex; justify-content: center; margin-top: 48px; }
+@media (min-width: 900px) { .steps__cta { margin-top: 72px; } }
+@media (max-width: 639px) { .steps__cta .btn { width: 100%; justify-content: center; } }
+#como-funciona { padding-bottom: 0; }
